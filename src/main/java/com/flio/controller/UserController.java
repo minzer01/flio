@@ -47,32 +47,10 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
-    // 회원 조회
-    @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> findById(@PathVariable Long id) {
-        try {
-            User user = userService.findById(id);
-            return ResponseEntity.ok(UserResponse.of(user));// 200
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();// 404
-        }
-    }
-
-    // 회원 정보 수정
-    @PatchMapping("/{id}")
-    public ResponseEntity<UserResponse> update(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
-        try {
-            User updatedUser = userService.update(id, request.getNickname());
-            return ResponseEntity.ok(UserResponse.of(updatedUser));// 200
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();// 404
-        }
-    }
-
-    // 회원 탈퇴 - 회원 삭제X
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> withdraw(@PathVariable Long id) {
-        userService.withdraw(id);
+    // 회원 탈퇴 (본인만 가능) - 회원 삭제X
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> withdraw(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        userService.withdraw(userDetails.getUser().getId());
         return ResponseEntity.noContent().build();// 204
     }
 }

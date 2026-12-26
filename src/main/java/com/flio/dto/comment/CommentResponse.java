@@ -46,7 +46,8 @@ public class CommentResponse {
     }
 
 
-    public static CommentResponse of(Comment comment) {
+    // 익명 글의 작성자 ID는 작성자 본인에게만 내려준다
+    public static CommentResponse of(Comment comment, Long currentUserId) {
         User writer = comment.getWriter();
         String nickname;
 
@@ -58,12 +59,17 @@ public class CommentResponse {
             nickname = writer.getNickname();
         }
 
+        Long writerId = writer.getId();
+        if (comment.getIsAnonymous() && !writerId.equals(currentUserId)) {
+            writerId = null;
+        }
+
         return new CommentResponse(
                 comment.getId(),
                 comment.getContent(),
                 comment.getIsAnonymous(),
                 comment.getPost().getId(),
-                comment.getWriter().getId(),
+                writerId,
                 nickname,
                 comment.getLikeCount(),
                 comment.getCreatedAt(),

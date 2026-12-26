@@ -5,6 +5,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!btn || !menu) return;
 
+    // 비로그인 상태면 메뉴 대신 로그인 버튼으로 보여준다
+    if (!localStorage.getItem('accessToken')) {
+        btn.textContent = "로그인";
+        btn.addEventListener("click", () => {
+            window.location.href = "/login";
+        });
+        return;
+    }
+
     // 버튼 클릭 → 토글
     btn.addEventListener("click", (e) => {
         e.stopPropagation();

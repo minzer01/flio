@@ -60,7 +60,8 @@ public class PostResponse {
         this.writerId = writerId;
         this.writerNickname = writerNickname;
     }
-    public static PostResponse of(Post post) {
+    // 익명 글의 작성자 ID는 작성자 본인에게만 내려준다
+    public static PostResponse of(Post post, Long currentUserId) {
         User writer = post.getWriter();
         String nickname;
 
@@ -70,6 +71,11 @@ public class PostResponse {
             nickname = "익명";
         } else {
             nickname = writer.getNickname();
+        }
+
+        Long writerId = writer.getId();
+        if (post.getIsAnonymous() && !writerId.equals(currentUserId)) {
+            writerId = null;
         }
 
         return new PostResponse(
@@ -84,7 +90,7 @@ public class PostResponse {
                 post.getLikeCount(),
                 post.getCreatedAt(),
                 post.getUpdatedAt(),
-                writer.getId(),
+                writerId,
                 nickname
         );
     }

@@ -238,15 +238,14 @@ function setupWithdrawModal() {
     });
 
     btnWithdrawConfirm?.addEventListener('click', async () => {
-        const userId = localStorage.getItem('currentUserId');
-        if (!userId) {
+        if (!localStorage.getItem('accessToken')) {
             alert('로그인이 필요합니다.');
             window.location.href = '/login';
             return;
         }
 
         try {
-            const res = await fetch(`/api/v1/users/${userId}`, {
+            const res = await fetch(USER_API_URL, {
                 method: 'DELETE',
                 headers: getAuthHeaders()
             });

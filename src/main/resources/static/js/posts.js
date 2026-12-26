@@ -2,6 +2,16 @@
 
 const POST_API_URL = '/api/v1/posts';
 
+// 사용자가 입력한 값이 HTML로 실행되지 않게 바꾼다
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 // 페이지 로드 완료 시점에 실행
 document.addEventListener('DOMContentLoaded', () => {
     const postListContainer = document.querySelector('.posts-list');
@@ -19,30 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // 백엔드에서 게시글 목록 가져오기
 async function fetchPostList(postListContainer) {
     try {
-        // 1. localStorage에서 accessToken 꺼내기
+        // 조회는 로그인 없이 가능. 토큰이 있으면 함께 보낸다
         const token = localStorage.getItem("accessToken");
-
-        // 2. 토큰이 없으면 로그인 페이지로 보내기
-        if (!token) {
-            alert("로그인이 필요합니다.");
-            window.location.href = "/login";
-            return;
-        }
-
-        // 3. Authorization 헤더에 토큰 실어서 요청 보내기
         const response = await fetch(POST_API_URL, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
+            headers: token ? { "Authorization": `Bearer ${token}` } : {}
         });
-
-        // 4. 인증 실패(401/403)면 로그인 페이지로
-        if (response.status === 401 || response.status === 403) {
-            alert("로그인이 필요한 서비스입니다.");
-            window.location.href = "/login";
-            return;
-        }
 
         if (!response.ok) {
             throw new Error(`HTTP 오류! 상태: ${response.status}`);
@@ -92,7 +83,7 @@ function renderPosts(posts, postListContainer) {
         const thumbHtml = hasImage
             ? `
                 <div class="post-item__thumb">
-                    <img src="${post.imageUrl}" alt="post image" />
+                    <img src="${escapeHtml(post.imageUrl)}" alt="post image" />
                 </div>
               `
             : '';
@@ -104,7 +95,7 @@ function renderPosts(posts, postListContainer) {
         const bodyHtml = `
             <div class="post-item__body">
                 <div class="post-item__title">
-                    ${post.title || '(제목 없음)'}
+                    ${escapeHtml(post.title || '(제목 없음)')}
                 </div>
 
                 <div class="post-item__meta">
@@ -112,7 +103,7 @@ function renderPosts(posts, postListContainer) {
                 </div>
 
                 <div class="post-item__writer-row">
-                    <span>작성자: ${post.writerNickname || '익명'}</span>
+                    <span>작성자: ${escapeHtml(post.writerNickname || '익명')}</span>
                 </div>
             </div>
         `;

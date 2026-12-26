@@ -34,27 +34,32 @@ public class CommentController {
 
         URI location = URI.create("/api/v1/posts/" + postId + "/comments/" + comment.getId());
 
-        return ResponseEntity.created(location).body(CommentResponse.of(comment));
+        return ResponseEntity.created(location).body(CommentResponse.of(comment, writerId));
     }
 
     //{postId} 댓글 목록 조회
     @GetMapping
-    public List<CommentResponse> getCommentsForPost(@PathVariable Long postId) {
+    public List<CommentResponse> getCommentsForPost(
+            @PathVariable Long postId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
         List<Comment> comments = commentService.findAllByPostId(postId);
         List<CommentResponse> result = new ArrayList<>();
 
         for (Comment comment : comments) {
-            result.add(CommentResponse.of(comment));
+            result.add(CommentResponse.of(comment, currentUserId(userDetails)));
         }
         return result;
     }
 
     //{commentId} 댓글 조회
     @GetMapping("/{commentId}")
-    public ResponseEntity<CommentResponse> get(@PathVariable Long postId, @PathVariable Long commentId) {
+    public ResponseEntity<CommentResponse> get(
+            @PathVariable Long postId,
+            @PathVariable Long commentId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
         try {
             Comment comment = commentService.findById(commentId);
-            return ResponseEntity.ok(CommentResponse.of(comment)); //200+데이터
+            return ResponseEntity.ok(CommentResponse.of(comment, currentUserId(userDetails))); //200+데이터
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build(); // 404
         }
@@ -70,7 +75,7 @@ public class CommentController {
         try {
             Long currentUserId = userDetails.getUser().getId();
             Comment comment = commentService.update(commentId, request, currentUserId);
-            return ResponseEntity.ok(CommentResponse.of(comment));
+            return ResponseEntity.ok(CommentResponse.of(comment, currentUserId));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();  // 404
         } catch (SecurityException e) {
@@ -91,5 +96,10 @@ public class CommentController {
         } catch (SecurityException e) {
             return ResponseEntity.status(403).build();  // 403 Forbidden
         }
+    }
+
+    // 비로그인 조회면 null
+    private Long currentUserId(CustomUserDetails userDetails) {
+        return userDetails == null ? null : userDetails.getUser().getId();
     }
 }

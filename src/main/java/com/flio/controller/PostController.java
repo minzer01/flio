@@ -24,13 +24,13 @@ public class PostController {
 
     //게시글 목록 조회
     @GetMapping
-    public List<PostResponse> getAll() {
+    public List<PostResponse> getAll(@AuthenticationPrincipal CustomUserDetails userDetails) {
         List<Post> posts = postService.findAll();
         List<PostResponse> result = new ArrayList<>();
 
         for (int i = 0; i < posts.size(); i++) {
             Post post = posts.get(i);
-            PostResponse dto = PostResponse.of(post);
+            PostResponse dto = PostResponse.of(post, currentUserId(userDetails));
             result.add(dto);
         }
         return result;
@@ -46,15 +46,17 @@ public class PostController {
 
         Long createdPostId = post.getId();
         URI location = URI.create("/api/v1/posts/" + createdPostId);
-        return ResponseEntity.created(location).body(PostResponse.of(post));
+        return ResponseEntity.created(location).body(PostResponse.of(post, writerId));
     }
 
     //{postId} 게시글 조회
     @GetMapping("/{postId}")
-    public ResponseEntity<PostResponse> getPostDetail(@PathVariable Long postId) {
+    public ResponseEntity<PostResponse> getPostDetail(
+            @PathVariable Long postId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
         try {
             Post post = postService.findById(postId);
-            return ResponseEntity.ok(PostResponse.of(post)); //게시글 있으면 상태 코드 200 + 데이터 반환
+            return ResponseEntity.ok(PostResponse.of(post, currentUserId(userDetails))); //게시글 있으면 상태 코드 200 + 데이터 반환
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build(); //게시글 없으면 상태 코드 404
         }
@@ -68,7 +70,7 @@ public class PostController {
         try {
             Long currentUserId = userDetails.getUser().getId();
             Post post = postService.update(postId, request, currentUserId);
-            return ResponseEntity.ok(PostResponse.of(post));   // 200 OK
+            return ResponseEntity.ok(PostResponse.of(post, currentUserId));   // 200 OK
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();  // 404
         } catch (SecurityException e) {
@@ -88,5 +90,10 @@ public class PostController {
         } catch (SecurityException e) {
             return ResponseEntity.status(403).build();  // 403 Forbidden
         }
+    }
+
+    // 비로그인 조회면 null
+    private Long currentUserId(CustomUserDetails userDetails) {
+        return userDetails == null ? null : userDetails.getUser().getId();
     }
 }

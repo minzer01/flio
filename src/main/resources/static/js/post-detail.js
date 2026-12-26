@@ -68,7 +68,9 @@ function escapeHtml(str) {
     return str
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 // 아바타에 들어갈 이니셜 (닉네임 앞 2글자 정도)
@@ -141,7 +143,7 @@ function renderPostDetail(post) {
         ? timeAgo(post.createdAt)
         : '날짜 정보 없음';
 
-    const contentHtml = (post.content || '').replace(/\n/g, '<br>');
+    const contentHtml = escapeHtml(post.content).replace(/\n/g, '<br>');
 
     const moodTag = post.mood
         ? `<span class="tag tag--mood">${MOOD_LABELS[post.mood] || post.mood}</span>`
@@ -154,7 +156,7 @@ function renderPostDetail(post) {
     const imageSection = post.imageUrl
         ? `
         <div class="post-detail__image">
-            <img src="${post.imageUrl}" alt="post image">
+            <img src="${escapeHtml(post.imageUrl)}" alt="post image">
         </div>`
         : '';
 
@@ -172,7 +174,7 @@ function renderPostDetail(post) {
 
             <header class="post-detail__header">
                 <div class="post-detail__title-row">
-                    <h1 class="post-detail__title">${post.title || '(제목 없음)'}</h1>
+                    <h1 class="post-detail__title">${escapeHtml(post.title || '(제목 없음)')}</h1>
                     ${actionButtons}
                 </div>
 
@@ -186,7 +188,7 @@ function renderPostDetail(post) {
                 </div>
 
                 <div class="post-detail__author">
-                    By ${post.writerNickname || '익명'}
+                    By ${escapeHtml(post.writerNickname || '익명')}
                 </div>
             </header>
 
@@ -283,12 +285,12 @@ function renderComments(comments) {
 
         const itemHtml = `
             <div class="comment-item" data-id="${comment.id}">
-                <div class="comment-avatar">${initials}</div>
+                <div class="comment-avatar">${escapeHtml(initials)}</div>
 
                 <div class="comment-body">
                     <div class="comment-header-row">
                         <div class="comment-header-main">
-                            <span class="comment-author">${comment.writerNickname}</span>
+                            <span class="comment-author">${escapeHtml(comment.writerNickname)}</span>
                             <span class="comment-time">${timeText}</span>
                         </div>
                         ${actionButtons}
