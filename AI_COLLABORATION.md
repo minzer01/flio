@@ -1,3 +1,8 @@
+> **English summary**
+> - **Claude Code did:** traced why creating a post failed, wrote the fixes, the fetch join query and the unit tests.
+> - **I decided:** to treat the author ID in the request body as a security issue (IDOR), and to extend the fix to editing and deleting posts and comments.
+> - **I verified:** ownership rules with unit tests, and the query count with query logs (13 to 1 on local test data).
+
 # AI 협업 사례: Flio 보안·성능 점검
 
 동아리에서 만든 개인 프로젝트를 다시 점검하면서 Claude Code와 함께 보안 문제와 성능 문제를 고친 과정입니다.
